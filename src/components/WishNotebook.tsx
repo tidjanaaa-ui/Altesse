@@ -93,7 +93,7 @@ export function WishNotebook({ onWishLaunched }: WishNotebookProps) {
     <section
       id="vos-voeux"
       aria-labelledby="notebook-title"
-      className="border-t border-[#9A6E26]/28 bg-[#F6E9C8]/92 px-6 py-24 text-[#261406] sm:px-10 sm:py-32"
+      className="border-t border-[#9A6E26]/28 bg-[#F8ECCA]/78 backdrop-blur-[3px] px-6 py-24 text-[#261406] sm:px-10 sm:py-32"
     >
       <div className="mx-auto max-w-[780px]">
         <header className="text-center">

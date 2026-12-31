@@ -105,10 +105,11 @@
 }
 
 .golden-manuscript-band {
-  background-color: #E8C983;
+  background-color: transparent;
   background-image:
-    radial-gradient(ellipse at 50% 0%, rgba(255, 244, 210, 0.55) 0%, transparent 60%),
-    linear-gradient(180deg, rgba(246, 227, 178, 0.72) 0%, rgba(226, 190, 114, 0.58) 55%, rgba(242, 218, 164, 0.75) 100%);
+    radial-gradient(ellipse at 71% 30%, rgba(255, 248, 218, 0.34) 0%, rgba(236, 198, 114, 0.28) 42%, rgba(214, 168, 82, 0.42) 100%),
+    linear-gradient(180deg, rgba(246, 227, 178, 0.48) 0%, rgba(234, 198, 122, 0.42) 55%, rgba(242, 218, 164, 0.54) 100%);
+  backdrop-filter: blur(2px);
 }
 
 /* Realistic molten gold wax seal */

@@ -226,7 +226,7 @@ export function EditorialAct({
   return (
     <div className="relative z-20 min-h-screen w-full">
       {/* Sticky Top Navigation — warm antique gold bar, NO brand word left, NO star icon */}
-      <header className="sticky top-0 z-30 border-b border-[#9A6E26]/32 bg-[#F3DFAD]/92 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[#9A6E26]/32 bg-[#F4E0AE]/78 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-6 px-5 sm:px-8">
           {/* Left side intentionally empty (no brand/logo word as requested) */}
           <div className="hidden w-16 shrink-0 md:block" aria-hidden="true" />
@@ -298,13 +298,13 @@ export function EditorialAct({
         <div className="grid items-stretch gap-12 lg:grid-cols-12 lg:gap-16">
           {/* Left column: Dedication welcome */}
           <div className="flex flex-col justify-center lg:col-span-7">
-            <h1 className="font-script text-[clamp(3.2rem,6vw,5.4rem)] leading-[1.08] text-[#45171F] drop-shadow-[0_1px_0_rgba(255,248,224,0.75)]">
+            <h1 className="font-script text-[clamp(3.2rem,6vw,5.4rem)] leading-[1.08] text-[#45171F] drop-shadow-[0_1px_12px_rgba(255,248,224,0.85)]">
               Pour mon Altesse,
               <br />
               Mame Anna Diop
             </h1>
-            <div className="mt-6 h-px w-28 bg-[#8A5A1A]/65" />
-            <p className="mt-7 max-w-[52ch] font-hand text-[23px] leading-[1.78] text-[#281507] sm:text-[25px]">
+            <div className="mt-6 h-px w-28 bg-[#7A4E16]/70" />
+            <p className="mt-7 max-w-[52ch] font-hand text-[23px] font-bold leading-[1.78] text-[#241205] drop-shadow-[0_1px_10px_rgba(255,246,216,0.75)] sm:text-[25px]">
               Une nouvelle année s’ouvre sous la douceur des alizés de janvier. Toi qui es l’éclat
               de la lune dans mes nuits calmes, voici une maison de mots écrite pour célébrer l’aube
               de 2027 et le jour précieux où tu es venue au monde.
@@ -355,7 +355,7 @@ export function EditorialAct({
       <section
         id="la-lettre"
         aria-labelledby="grand-letter-heading"
-        className="border-y border-[#9A6E26]/30 bg-[#F9EED2]/92 px-6 py-24 text-[#261406] sm:px-10 sm:py-32"
+        className="border-y border-[#9A6E26]/32 bg-[#FAF0D4]/76 backdrop-blur-[3px] px-6 py-24 text-[#261406] sm:px-10 sm:py-32"
       >
         <div className="mx-auto max-w-[1080px]">
           <header className="border-b border-[#B8924C]/55 pb-10">
@@ -577,7 +577,7 @@ export function EditorialAct({
       <section
         id="douze-mois"
         aria-labelledby="months-heading"
-        className="border-t border-[#9A6E26]/32 bg-[#F2DCAA]/88 px-6 py-24 text-[#261406] sm:px-10 sm:py-32"
+        className="border-t border-[#9A6E26]/32 bg-[#F4DFB0]/72 backdrop-blur-[3px] px-6 py-24 text-[#261406] sm:px-10 sm:py-32"
       >
         <div className="mx-auto max-w-[1200px]">
           <header className="flex flex-col justify-between gap-6 border-b border-[#9A6E26]/38 pb-10 md:flex-row md:items-end">
@@ -613,7 +613,7 @@ export function EditorialAct({
       <GiftBoxSection onOpenGift={onOpenGift} />
 
       {/* Warm Antique-Gold Footer */}
-      <footer className="border-t border-[#9A6E26]/38 bg-gradient-to-b from-[#E7C67E] to-[#DCBA6E] px-6 py-20 text-center text-[#261406] sm:px-10">
+      <footer className="border-t border-[#9A6E26]/38 bg-gradient-to-b from-[#E7C67E]/78 to-[#D8B262]/88 backdrop-blur-[3px] px-6 py-20 text-center text-[#261406] sm:px-10">
         <div className="mx-auto max-w-3xl">
           <p className="font-script text-[44px] leading-tight text-[#45171F] sm:text-[54px]">
             Pour mon Altesse, Mame Anna Diop

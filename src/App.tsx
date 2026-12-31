@@ -286,7 +286,7 @@ export default function App() {
     <main
       className={`relative min-h-screen w-full overflow-x-clip transition-colors duration-700 ${
         act === 'lettre'
-          ? 'golden-manuscript-bg text-[#261406]'
+          ? 'bg-[#D7B162] text-[#241205]'
           : 'bg-[#070A12] text-[#FBF9F5]'
       }`}
     >
@@ -301,27 +301,27 @@ export default function App() {
           referrerPolicy="no-referrer"
           fetchPriority="high"
           decoding="sync"
-          className={`h-full w-full object-cover object-[71%_32%] transition-opacity duration-1000 ${
+          className={`h-full w-full object-cover object-[71%_32%] transition-all duration-1000 ${
             act === 'lettre'
-              ? 'opacity-10 mix-blend-multiply'
+              ? 'opacity-72 brightness-125 contrast-98 saturate-135 sepia-[0.58]'
               : 'opacity-100 brightness-118 contrast-105'
           }`}
         />
-        {/* Subtle radiant silver-gold halo reinforcing the luminous moon */}
-        {act !== 'lettre' && (
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(circle at 71% 32%, rgba(255,244,210,0.22) 0%, rgba(228,196,124,0.08) 12%, transparent 32%)',
-            }}
-          />
-        )}
-        {/* Measured scrim: clear night sky in Act I/II, radiant soft gold veil in Act III */}
+        {/* Radiant lunar halo — silver-gold in Act I/II, sweeping golden moon-glow in Act III */}
+        <div
+          className="absolute inset-0 transition-opacity duration-1000"
+          style={{
+            background:
+              act === 'lettre'
+                ? 'radial-gradient(circle at 71% 32%, rgba(255,250,224,0.88) 0%, rgba(248,220,144,0.58) 18%, rgba(232,190,104,0.44) 44%, rgba(206,158,72,0.50) 76%, rgba(182,134,52,0.62) 100%)'
+                : 'radial-gradient(circle at 71% 32%, rgba(255,244,210,0.22) 0%, rgba(228,196,124,0.08) 12%, transparent 32%)',
+          }}
+        />
+        {/* Measured scrim: clear night sky in Act I/II, luminous golden veil preserving the moon in Act III */}
         <div
           className={`absolute inset-0 transition-opacity duration-1000 ${
             act === 'lettre'
-              ? 'bg-gradient-to-b from-[#F5E3B6]/82 via-[#EBD090]/74 to-[#E3C075]/86'
+              ? 'bg-gradient-to-br from-[#FFF4D2]/36 via-[#E9C474]/24 to-[#C7953C]/38'
               : 'bg-gradient-to-b from-[#050811]/38 via-transparent to-[#060912]/58'
           }`}
         />
