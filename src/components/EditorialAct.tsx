@@ -270,10 +270,10 @@ export function EditorialAct({
               onClick={onToggleAmbient}
               aria-label={
                 ambientPlaying
-                  ? 'Couper le piano nocturne'
-                  : 'Activer le piano nocturne'
+                  ? 'Couper la musique de Noël'
+                  : 'Activer la musique de Noël'
               }
-              title={ambientPlaying ? 'Couper le piano' : 'Piano nocturne'}
+              title={ambientPlaying ? 'Couper la musique de Noël' : 'Musique de Noël'}
               className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-sm border border-[#8E6220]/45 bg-[#FFF6DE]/60 text-[#5B2029] transition-colors hover:border-[#6E1F2C] hover:bg-[#6E1F2C] hover:text-[#FFF8E8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6E1F2C]"
             >
               {ambientPlaying ? (

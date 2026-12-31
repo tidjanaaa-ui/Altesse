@@ -5,8 +5,6 @@
  * 16-voice cap, 30ms lookahead, and full automatic node cleanup.
  */
 
-type MusicMode = 'none' | 'ambient' | 'manuscript';
-
 interface NoteStep {
   midi: number;
   beat: number;
@@ -21,154 +19,183 @@ function midiToFreq(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
-// Soft nocturnal piano loop (F major 9 / Dm9 / Bbmaj7 / C9sus4)
-const AMBIENT_LOOP: NoteStep[] = [
-  // Measure 1 — Fmaj9
-  { midi: 53, beat: 0.0, dur: 2.8, vel: 0.048 },
-  { midi: 60, beat: 0.5, dur: 2.2, vel: 0.036 },
-  { midi: 64, beat: 1.0, dur: 2.0, vel: 0.034 },
-  { midi: 67, beat: 1.5, dur: 2.0, vel: 0.032 },
-  { midi: 69, beat: 2.5, dur: 1.8, vel: 0.030 },
-  // Measure 2 — Dm9
-  { midi: 50, beat: 4.0, dur: 2.8, vel: 0.046 },
-  { midi: 57, beat: 4.5, dur: 2.2, vel: 0.034 },
-  { midi: 60, beat: 5.0, dur: 2.0, vel: 0.034 },
-  { midi: 64, beat: 5.5, dur: 2.0, vel: 0.032 },
-  { midi: 65, beat: 6.5, dur: 1.8, vel: 0.028 },
-  // Measure 3 — Bbmaj7
-  { midi: 46, beat: 8.0, dur: 2.8, vel: 0.044 },
-  { midi: 53, beat: 8.5, dur: 2.2, vel: 0.034 },
-  { midi: 57, beat: 9.0, dur: 2.0, vel: 0.032 },
-  { midi: 62, beat: 9.5, dur: 2.0, vel: 0.030 },
-  { midi: 65, beat: 10.5, dur: 1.8, vel: 0.030 },
-  // Measure 4 — C6/9
-  { midi: 48, beat: 12.0, dur: 2.8, vel: 0.045 },
-  { midi: 55, beat: 12.5, dur: 2.2, vel: 0.032 },
-  { midi: 59, beat: 13.0, dur: 2.0, vel: 0.030 },
-  { midi: 62, beat: 13.5, dur: 2.0, vel: 0.030 },
-  { midi: 64, beat: 14.5, dur: 1.9, vel: 0.032 },
+/**
+ * Warm felt-piano arrangement of "Vive le vent" (Jingle Bells) refrain in C major
+ * with gentle left-hand accompaniment chords.
+ */
+const CHRISTMAS_LOOP: NoteStep[] = [
+  // Measure 1 (C)
+  { midi: 76, beat: 0.0, dur: 0.95, vel: 0.058 },
+  { midi: 76, beat: 1.0, dur: 0.95, vel: 0.054 },
+  { midi: 76, beat: 2.0, dur: 1.9, vel: 0.060 },
+  { midi: 48, beat: 0.0, dur: 3.6, vel: 0.040 },
+  { midi: 55, beat: 1.0, dur: 2.6, vel: 0.026 },
+  { midi: 60, beat: 2.0, dur: 1.8, vel: 0.024 },
+
+  // Measure 2 (C)
+  { midi: 76, beat: 4.0, dur: 0.95, vel: 0.058 },
+  { midi: 76, beat: 5.0, dur: 0.95, vel: 0.054 },
+  { midi: 76, beat: 6.0, dur: 1.9, vel: 0.060 },
+  { midi: 48, beat: 4.0, dur: 3.6, vel: 0.040 },
+  { midi: 55, beat: 5.0, dur: 2.6, vel: 0.026 },
+  { midi: 64, beat: 6.0, dur: 1.8, vel: 0.024 },
+
+  // Measure 3 (C)
+  { midi: 76, beat: 8.0, dur: 0.95, vel: 0.058 },
+  { midi: 79, beat: 9.0, dur: 0.95, vel: 0.062 },
+  { midi: 72, beat: 10.0, dur: 1.45, vel: 0.058 },
+  { midi: 74, beat: 11.5, dur: 0.48, vel: 0.052 },
+  { midi: 48, beat: 8.0, dur: 3.6, vel: 0.040 },
+  { midi: 55, beat: 10.0, dur: 1.8, vel: 0.026 },
+
+  // Measure 4 (C)
+  { midi: 76, beat: 12.0, dur: 3.6, vel: 0.062 },
+  { midi: 48, beat: 12.0, dur: 3.6, vel: 0.042 },
+  { midi: 55, beat: 12.5, dur: 3.0, vel: 0.026 },
+  { midi: 60, beat: 13.0, dur: 2.6, vel: 0.024 },
+  { midi: 64, beat: 14.0, dur: 1.8, vel: 0.022 },
+
+  // Measure 5 (F)
+  { midi: 77, beat: 16.0, dur: 0.95, vel: 0.060 },
+  { midi: 77, beat: 17.0, dur: 0.95, vel: 0.056 },
+  { midi: 77, beat: 18.0, dur: 1.45, vel: 0.058 },
+  { midi: 77, beat: 19.5, dur: 0.48, vel: 0.052 },
+  { midi: 53, beat: 16.0, dur: 3.6, vel: 0.040 },
+  { midi: 60, beat: 18.0, dur: 1.8, vel: 0.026 },
+
+  // Measure 6 (F -> C)
+  { midi: 77, beat: 20.0, dur: 0.95, vel: 0.058 },
+  { midi: 76, beat: 21.0, dur: 0.95, vel: 0.058 },
+  { midi: 76, beat: 22.0, dur: 0.95, vel: 0.056 },
+  { midi: 76, beat: 23.0, dur: 0.48, vel: 0.050 },
+  { midi: 76, beat: 23.5, dur: 0.48, vel: 0.050 },
+  { midi: 48, beat: 20.0, dur: 3.6, vel: 0.040 },
+  { midi: 55, beat: 22.0, dur: 1.8, vel: 0.026 },
+
+  // Measure 7 (D7 / Dm)
+  { midi: 76, beat: 24.0, dur: 0.95, vel: 0.058 },
+  { midi: 74, beat: 25.0, dur: 0.95, vel: 0.056 },
+  { midi: 74, beat: 26.0, dur: 0.95, vel: 0.056 },
+  { midi: 76, beat: 27.0, dur: 0.95, vel: 0.058 },
+  { midi: 50, beat: 24.0, dur: 3.6, vel: 0.038 },
+  { midi: 57, beat: 26.0, dur: 1.8, vel: 0.024 },
+
+  // Measure 8 (G7)
+  { midi: 74, beat: 28.0, dur: 1.9, vel: 0.060 },
+  { midi: 79, beat: 30.0, dur: 1.9, vel: 0.062 },
+  { midi: 43, beat: 28.0, dur: 3.6, vel: 0.038 },
+  { midi: 50, beat: 29.0, dur: 2.6, vel: 0.026 },
+  { midi: 53, beat: 30.0, dur: 1.8, vel: 0.024 },
+  { midi: 59, beat: 31.0, dur: 1.0, vel: 0.022 },
+
+  // Measure 9 (C)
+  { midi: 76, beat: 32.0, dur: 0.95, vel: 0.058 },
+  { midi: 76, beat: 33.0, dur: 0.95, vel: 0.054 },
+  { midi: 76, beat: 34.0, dur: 1.9, vel: 0.060 },
+  { midi: 48, beat: 32.0, dur: 3.6, vel: 0.040 },
+  { midi: 55, beat: 34.0, dur: 1.8, vel: 0.026 },
+
+  // Measure 10 (C)
+  { midi: 76, beat: 36.0, dur: 0.95, vel: 0.058 },
+  { midi: 76, beat: 37.0, dur: 0.95, vel: 0.054 },
+  { midi: 76, beat: 38.0, dur: 1.9, vel: 0.060 },
+  { midi: 48, beat: 36.0, dur: 3.6, vel: 0.040 },
+  { midi: 55, beat: 38.0, dur: 1.8, vel: 0.026 },
+
+  // Measure 11 (C)
+  { midi: 76, beat: 40.0, dur: 0.95, vel: 0.058 },
+  { midi: 79, beat: 41.0, dur: 0.95, vel: 0.062 },
+  { midi: 72, beat: 42.0, dur: 1.45, vel: 0.058 },
+  { midi: 74, beat: 43.5, dur: 0.48, vel: 0.052 },
+  { midi: 48, beat: 40.0, dur: 3.6, vel: 0.040 },
+  { midi: 55, beat: 42.0, dur: 1.8, vel: 0.026 },
+
+  // Measure 12 (C)
+  { midi: 76, beat: 44.0, dur: 3.6, vel: 0.062 },
+  { midi: 48, beat: 44.0, dur: 3.6, vel: 0.042 },
+  { midi: 55, beat: 44.5, dur: 3.0, vel: 0.026 },
+  { midi: 60, beat: 45.0, dur: 2.6, vel: 0.024 },
+  { midi: 64, beat: 46.0, dur: 1.8, vel: 0.022 },
+
+  // Measure 13 (F)
+  { midi: 77, beat: 48.0, dur: 0.95, vel: 0.060 },
+  { midi: 77, beat: 49.0, dur: 0.95, vel: 0.056 },
+  { midi: 77, beat: 50.0, dur: 1.45, vel: 0.058 },
+  { midi: 77, beat: 51.5, dur: 0.48, vel: 0.052 },
+  { midi: 53, beat: 48.0, dur: 3.6, vel: 0.040 },
+  { midi: 60, beat: 50.0, dur: 1.8, vel: 0.026 },
+
+  // Measure 14 (F -> C)
+  { midi: 77, beat: 52.0, dur: 0.95, vel: 0.058 },
+  { midi: 76, beat: 53.0, dur: 0.95, vel: 0.058 },
+  { midi: 76, beat: 54.0, dur: 0.95, vel: 0.056 },
+  { midi: 76, beat: 55.0, dur: 0.48, vel: 0.050 },
+  { midi: 76, beat: 55.5, dur: 0.48, vel: 0.050 },
+  { midi: 48, beat: 52.0, dur: 3.6, vel: 0.040 },
+  { midi: 55, beat: 54.0, dur: 1.8, vel: 0.026 },
+
+  // Measure 15 (G7)
+  { midi: 79, beat: 56.0, dur: 0.95, vel: 0.064 },
+  { midi: 79, beat: 57.0, dur: 0.95, vel: 0.060 },
+  { midi: 77, beat: 58.0, dur: 0.95, vel: 0.058 },
+  { midi: 74, beat: 59.0, dur: 0.95, vel: 0.056 },
+  { midi: 43, beat: 56.0, dur: 3.6, vel: 0.038 },
+  { midi: 50, beat: 57.0, dur: 2.6, vel: 0.026 },
+  { midi: 53, beat: 58.0, dur: 1.8, vel: 0.024 },
+
+  // Measure 16 (C resolution)
+  { midi: 72, beat: 60.0, dur: 3.9, vel: 0.066 },
+  { midi: 48, beat: 60.0, dur: 4.0, vel: 0.044 },
+  { midi: 55, beat: 60.4, dur: 3.6, vel: 0.028 },
+  { midi: 60, beat: 60.8, dur: 3.2, vel: 0.024 },
+  { midi: 64, beat: 61.2, dur: 2.8, vel: 0.022 },
 ];
 
-// Romantic waltz-like ballad for the Secret Manuscript
-const MANUSCRIPT_LOOP: NoteStep[] = [
-  // Eb major tender melody
-  { midi: 51, beat: 0.0, dur: 2.6, vel: 0.05 },
-  { midi: 58, beat: 0.5, dur: 1.9, vel: 0.032 },
-  { midi: 63, beat: 1.0, dur: 1.8, vel: 0.030 },
-  { midi: 70, beat: 0.0, dur: 1.6, vel: 0.046 },
-  { midi: 72, beat: 1.5, dur: 1.2, vel: 0.044 },
-  { midi: 70, beat: 2.5, dur: 1.4, vel: 0.040 },
-
-  // Cm9
-  { midi: 48, beat: 3.5, dur: 2.6, vel: 0.048 },
-  { midi: 55, beat: 4.0, dur: 1.9, vel: 0.032 },
-  { midi: 62, beat: 4.5, dur: 1.8, vel: 0.030 },
-  { midi: 67, beat: 3.5, dur: 1.7, vel: 0.045 },
-  { midi: 70, beat: 5.0, dur: 1.4, vel: 0.042 },
-  { midi: 67, beat: 6.0, dur: 1.4, vel: 0.038 },
-
-  // Abmaj7
-  { midi: 44, beat: 7.0, dur: 2.6, vel: 0.046 },
-  { midi: 51, beat: 7.5, dur: 1.9, vel: 0.030 },
-  { midi: 56, beat: 8.0, dur: 1.8, vel: 0.030 },
-  { midi: 63, beat: 7.0, dur: 1.6, vel: 0.044 },
-  { midi: 65, beat: 8.5, dur: 1.2, vel: 0.042 },
-  { midi: 63, beat: 9.5, dur: 1.3, vel: 0.038 },
-
-  // Bb9sus4 -> Bb7
-  { midi: 46, beat: 10.5, dur: 2.8, vel: 0.048 },
-  { midi: 53, beat: 11.0, dur: 1.9, vel: 0.030 },
-  { midi: 58, beat: 11.5, dur: 1.9, vel: 0.030 },
-  { midi: 62, beat: 10.5, dur: 1.5, vel: 0.042 },
-  { midi: 60, beat: 12.0, dur: 1.2, vel: 0.040 },
-  { midi: 58, beat: 13.0, dur: 1.6, vel: 0.036 },
-];
-
-// Gentle "Joyeux Anniversaire" piano arrangement in F major
-const BIRTHDAY_MELODY: NoteStep[] = [
-  { midi: 60, beat: 0.0, dur: 0.45, vel: 0.055 },
-  { midi: 60, beat: 0.48, dur: 0.35, vel: 0.050 },
-  { midi: 62, beat: 0.9, dur: 0.85, vel: 0.062 },
-  { midi: 60, beat: 1.85, dur: 0.85, vel: 0.060 },
-  { midi: 65, beat: 2.8, dur: 0.9, vel: 0.068 },
-  { midi: 64, beat: 3.8, dur: 1.5, vel: 0.060 },
-  { midi: 53, beat: 0.9, dur: 2.6, vel: 0.036 },
-  { midi: 57, beat: 1.85, dur: 1.9, vel: 0.030 },
-  { midi: 48, beat: 3.8, dur: 1.6, vel: 0.034 },
-
-  { midi: 60, beat: 5.5, dur: 0.45, vel: 0.055 },
-  { midi: 60, beat: 5.98, dur: 0.35, vel: 0.050 },
-  { midi: 62, beat: 6.4, dur: 0.85, vel: 0.062 },
-  { midi: 60, beat: 7.35, dur: 0.85, vel: 0.060 },
-  { midi: 67, beat: 8.3, dur: 0.9, vel: 0.070 },
-  { midi: 65, beat: 9.3, dur: 1.5, vel: 0.062 },
-  { midi: 48, beat: 6.4, dur: 2.6, vel: 0.034 },
-  { midi: 55, beat: 7.35, dur: 1.9, vel: 0.028 },
-  { midi: 53, beat: 9.3, dur: 1.6, vel: 0.036 },
-
-  { midi: 60, beat: 11.0, dur: 0.45, vel: 0.058 },
-  { midi: 60, beat: 11.48, dur: 0.35, vel: 0.052 },
-  { midi: 72, beat: 11.9, dur: 0.9, vel: 0.072 },
-  { midi: 69, beat: 12.9, dur: 0.9, vel: 0.065 },
-  { midi: 65, beat: 13.9, dur: 0.85, vel: 0.062 },
-  { midi: 64, beat: 14.8, dur: 0.85, vel: 0.058 },
-  { midi: 62, beat: 15.7, dur: 1.25, vel: 0.060 },
-  { midi: 53, beat: 11.9, dur: 2.6, vel: 0.036 },
-  { midi: 46, beat: 15.7, dur: 1.4, vel: 0.034 },
-
-  { midi: 70, beat: 17.2, dur: 0.45, vel: 0.064 },
-  { midi: 70, beat: 17.68, dur: 0.35, vel: 0.056 },
-  { midi: 69, beat: 18.1, dur: 0.9, vel: 0.066 },
-  { midi: 65, beat: 19.1, dur: 0.9, vel: 0.062 },
-  { midi: 67, beat: 20.1, dur: 0.95, vel: 0.065 },
-  { midi: 65, beat: 21.15, dur: 2.2, vel: 0.072 },
-  { midi: 48, beat: 18.1, dur: 2.5, vel: 0.034 },
-  { midi: 53, beat: 21.15, dur: 2.5, vel: 0.042 },
-  { midi: 60, beat: 21.15, dur: 2.4, vel: 0.030 },
-];
-
-const CHIME_PENTATONIC_MIDIS = [72, 74, 77, 79, 81, 84, 86, 89];
+const CHRISTMAS_BEAT_SEC = 0.44;
+const CHRISTMAS_TOTAL_BEATS = 65.0;
 
 class PureAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private echoSend: GainNode | null = null;
   private activeVoices = 0;
-  private musicMode: MusicMode = 'none';
-  private ambientWanted = false;
+  private ambientWanted = true;
+  private ambientRunning = false;
+  private pendingFreshPass = false;
   private loopTimer: number | null = null;
-  private birthdayTimers: number[] = [];
-  private chimeCursor = 0;
+  private noteTimers: number[] = [];
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
     if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx({ latencyHint: 'playback' });
 
       const master = this.ctx.createGain();
-      master.gain.value = 0.65;
+      master.gain.value = 0.68;
       master.connect(this.ctx.destination);
       this.masterGain = master;
 
       // Gentle low-pass filtered echo bus (no ConvolverNode, no Compressor)
       const send = this.ctx.createGain();
-      send.gain.value = 0.24;
+      send.gain.value = 0.28;
 
       const delay = this.ctx.createDelay(1.0);
-      delay.delayTime.value = 0.34;
+      delay.delayTime.value = 0.36;
 
       const lpFilter = this.ctx.createBiquadFilter();
       lpFilter.type = 'lowpass';
-      lpFilter.frequency.value = 1150;
+      lpFilter.frequency.value = 1400;
       lpFilter.Q.value = 0.5;
 
       const feedback = this.ctx.createGain();
-      feedback.gain.value = 0.28;
+      feedback.gain.value = 0.30;
 
       const wetOut = this.ctx.createGain();
-      wetOut.gain.value = 0.55;
+      wetOut.gain.value = 0.56;
 
       send.connect(delay);
       delay.connect(lpFilter);
@@ -181,16 +208,29 @@ class PureAudioEngine {
     }
 
     if (this.ctx.state === 'suspended') {
-      void this.ctx.resume().catch(() => {});
+      void this.ctx
+        .resume()
+        .then(() => {
+          if (this.ambientWanted && this.pendingFreshPass && this.ctx?.state === 'running') {
+            this.pendingFreshPass = false;
+            this.startChristmasLoop();
+          }
+        })
+        .catch(() => {});
     }
     return this.ctx;
   }
 
   public unlock(): void {
-    this.ensureContext();
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    if (this.ambientWanted && (!this.ambientRunning || (this.pendingFreshPass && ctx.state === 'running'))) {
+      this.pendingFreshPass = false;
+      this.startChristmasLoop();
+    }
   }
 
-  /** Plays a single pure sine piano/bell voice with soft envelope and auto-disconnect. */
+  /** Plays a single warm felt-piano pure sine voice with soft envelope and auto-disconnect. */
   private playSineVoice(
     freq: number,
     startOffset: number,
@@ -203,9 +243,9 @@ class PureAudioEngine {
     if (this.activeVoices >= MAX_VOICES) return;
 
     const now = ctx.currentTime + LOOKAHEAD_SEC + Math.max(0, startOffset);
-    const attack = 0.028;
-    const releaseStart = now + attack + Math.max(0.12, duration * 0.62);
-    const stopTime = now + duration + 0.14;
+    const attack = 0.014;
+    const releaseStart = now + attack + Math.max(0.12, duration * 0.48);
+    const stopTime = now + duration + 0.18;
 
     const osc = ctx.createOscillator();
     osc.type = 'sine';
@@ -214,7 +254,7 @@ class PureAudioEngine {
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, now);
     gain.gain.linearRampToValueAtTime(peakGain, now + attack);
-    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peakGain * 0.36), releaseStart);
+    gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peakGain * 0.42), releaseStart);
     gain.gain.exponentialRampToValueAtTime(0.0001, stopTime);
 
     osc.connect(gain);
@@ -232,119 +272,99 @@ class PureAudioEngine {
 
     osc.start(now);
     osc.stop(stopTime + 0.02);
-  }
 
-  /** Soft pure harmonic chime on screen tap or firework burst (zero noise). */
-  public playFireworkChime(): void {
-    const ctx = this.ensureContext();
-    if (!ctx) return;
+    // Subtle pure-sine 2nd harmonic for warm felt-piano body
+    if (this.activeVoices < MAX_VOICES && freq >= 120 && freq <= 1200) {
+      const overtone = ctx.createOscillator();
+      overtone.type = 'sine';
+      overtone.frequency.setValueAtTime(freq * 2, now);
 
-    const idx = this.chimeCursor % CHIME_PENTATONIC_MIDIS.length;
-    this.chimeCursor += 1;
-    const rootMidi = CHIME_PENTATONIC_MIDIS[idx];
-    const fifthMidi = rootMidi + 7;
+      const overGain = ctx.createGain();
+      const overPeak = peakGain * 0.16;
+      const overStop = now + Math.min(duration * 0.55, 0.52);
+      overGain.gain.setValueAtTime(0.0001, now);
+      overGain.gain.linearRampToValueAtTime(overPeak, now + 0.008);
+      overGain.gain.exponentialRampToValueAtTime(0.0001, overStop);
 
-    this.playSineVoice(midiToFreq(rootMidi), 0.0, 1.45, 0.042, true);
-    this.playSineVoice(midiToFreq(fifthMidi), 0.055, 1.25, 0.024, true);
-  }
+      overtone.connect(overGain);
+      overGain.connect(this.masterGain);
+      if (sendEcho) {
+        overGain.connect(this.echoSend);
+      }
 
-  /** Soft rising piano arpeggio for opening the envelope. */
-  public playEnvelopeArpeggio(): void {
-    const notes = [53, 60, 64, 67, 72, 76, 79];
-    notes.forEach((midi, i) => {
-      this.playSineVoice(midiToFreq(midi), i * 0.095, 2.35, 0.042 - i * 0.002, true);
-    });
-  }
+      this.activeVoices += 1;
+      overtone.onended = () => {
+        this.activeVoices = Math.max(0, this.activeVoices - 1);
+        overtone.disconnect();
+        overGain.disconnect();
+      };
 
-  /** Gentle ascending interval when launching a wish lantern. */
-  public playLanternTone(): void {
-    this.playSineVoice(midiToFreq(65), 0.0, 1.5, 0.042, true);
-    this.playSineVoice(midiToFreq(72), 0.14, 1.7, 0.036, true);
-    this.playSineVoice(midiToFreq(76), 0.28, 1.9, 0.030, true);
-  }
-
-  /** Warm resolution chord after blowing out the birthday candle. */
-  public playCandleWishChord(): void {
-    const chord = [53, 60, 65, 69, 72, 77];
-    chord.forEach((midi, i) => {
-      this.playSineVoice(midiToFreq(midi), i * 0.06, 2.8, 0.038, true);
-    });
-  }
-
-  /** Progressive pure harmonic tap/chime as the wax seal cracks across 3 clicks. */
-  public playSealCrack(step: 1 | 2 | 3): void {
-    if (step === 1) {
-      this.playSineVoice(midiToFreq(69), 0.0, 0.65, 0.048, true);
-      this.playSineVoice(midiToFreq(76), 0.03, 0.5, 0.028, true);
-    } else if (step === 2) {
-      this.playSineVoice(midiToFreq(72), 0.0, 0.75, 0.052, true);
-      this.playSineVoice(midiToFreq(79), 0.03, 0.65, 0.034, true);
-      this.playSineVoice(midiToFreq(84), 0.07, 0.85, 0.024, true);
-    } else {
-      this.playEnvelopeArpeggio();
+      overtone.start(now);
+      overtone.stop(overStop + 0.02);
     }
   }
 
-  /** Mysterious soft descending interval when tapping the locked January 5 seal early. */
-  public playLockedChime(): void {
-    this.playSineVoice(midiToFreq(69), 0.0, 0.9, 0.042, true);
-    this.playSineVoice(midiToFreq(64), 0.14, 1.1, 0.036, true);
-    this.playSineVoice(midiToFreq(60), 0.28, 1.3, 0.026, true);
-  }
+  // All non-"Vive le vent" sound effects are intentionally silent so only the piano loop plays.
+  public playFireworkChime(): void {}
+  public playEnvelopeArpeggio(): void {}
+  public playLanternTone(): void {}
+  public playCandleWishChord(): void {}
+  public playSealCrack(_step: 1 | 2 | 3): void {}
+  public playLockedChime(): void {}
+  public playScratchGlint(): void {}
+  public playRevealLoveChord(): void {}
 
-  /** Delicate pure metallic-sine glint played softly as gold foil is scratched. */
-  public playScratchGlint(): void {
-    const idx = this.chimeCursor % CHIME_PENTATONIC_MIDIS.length;
-    this.chimeCursor += 1;
-    this.playSineVoice(midiToFreq(CHIME_PENTATONIC_MIDIS[idx] + 12), 0.0, 0.14, 0.012, false);
-  }
-
-  /** Tender warm chord played when "Je t'aime" is fully revealed under the foil. */
-  public playRevealLoveChord(): void {
-    const notes = [57, 64, 69, 73, 76, 81];
-    notes.forEach((midi, i) => {
-      this.playSineVoice(midiToFreq(midi), i * 0.075, 2.6, 0.036, true);
-    });
-  }
-
-  private clearLoopTimer(): void {
+  private clearChristmasTimers(): void {
     if (this.loopTimer !== null) {
       window.clearInterval(this.loopTimer);
       this.loopTimer = null;
     }
+    this.noteTimers.forEach((id) => window.clearTimeout(id));
+    this.noteTimers = [];
+    this.ambientRunning = false;
   }
 
-  private clearBirthdayTimers(): void {
-    this.birthdayTimers.forEach((id) => window.clearTimeout(id));
-    this.birthdayTimers = [];
-  }
-
-  private startLoop(mode: 'ambient' | 'manuscript'): void {
-    this.clearLoopTimer();
+  private scheduleChristmasPass(): void {
+    if (!this.ambientWanted) return;
+    if (typeof document !== 'undefined' && document.hidden) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
 
-    const sequence = mode === 'ambient' ? AMBIENT_LOOP : MANUSCRIPT_LOOP;
-    const beatDurSec = mode === 'ambient' ? 0.92 : 0.78;
-    const totalBeats = mode === 'ambient' ? 16 : 14;
-    const loopMs = totalBeats * beatDurSec * 1000;
+    // Clear stale note timers before scheduling the fresh pass
+    this.noteTimers.forEach((id) => window.clearTimeout(id));
+    this.noteTimers = [];
 
-    const schedulePass = () => {
-      if (this.musicMode !== mode) return;
-      if (typeof document !== 'undefined' && document.hidden) return;
-      sequence.forEach((step) => {
+    CHRISTMAS_LOOP.forEach((step) => {
+      const id = window.setTimeout(() => {
+        if (!this.ambientWanted) return;
+        if (typeof document !== 'undefined' && document.hidden) return;
         this.playSineVoice(
           midiToFreq(step.midi),
-          step.beat * beatDurSec,
-          step.dur * beatDurSec,
+          0,
+          step.dur * CHRISTMAS_BEAT_SEC,
           step.vel,
           true
         );
-      });
-    };
+      }, Math.round(step.beat * CHRISTMAS_BEAT_SEC * 1000));
+      this.noteTimers.push(id);
+    });
+  }
 
-    schedulePass();
-    this.loopTimer = window.setInterval(schedulePass, loopMs);
+  public startChristmasLoop(): void {
+    this.ambientWanted = true;
+    this.clearChristmasTimers();
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    this.ambientRunning = true;
+    if (ctx.state === 'suspended') {
+      this.pendingFreshPass = true;
+    }
+    const loopMs = CHRISTMAS_TOTAL_BEATS * CHRISTMAS_BEAT_SEC * 1000;
+    this.scheduleChristmasPass();
+    this.loopTimer = window.setInterval(() => {
+      this.scheduleChristmasPass();
+    }, loopMs);
   }
 
   public isAmbientPlaying(): boolean {
@@ -352,61 +372,31 @@ class PureAudioEngine {
   }
 
   public toggleAmbient(): boolean {
-    this.ambientWanted = !this.ambientWanted;
     if (this.ambientWanted) {
-      this.musicMode = 'ambient';
-      this.startLoop('ambient');
-    } else if (this.musicMode === 'ambient') {
-      this.musicMode = 'none';
-      this.clearLoopTimer();
+      this.ambientWanted = false;
+      this.clearChristmasTimers();
+    } else {
+      this.startChristmasLoop();
     }
     return this.ambientWanted;
   }
 
+  /** Keep Christmas music flowing continuously when opening the Secret Manuscript. */
   public startManuscriptMusic(): void {
-    this.clearLoopTimer();
-    this.musicMode = 'manuscript';
-    this.startLoop('manuscript');
-  }
-
-  public stopManuscriptMusic(): void {
-    if (this.musicMode === 'manuscript') {
-      this.clearLoopTimer();
-      if (this.ambientWanted) {
-        this.musicMode = 'ambient';
-        this.startLoop('ambient');
-      } else {
-        this.musicMode = 'none';
-      }
+    if (this.ambientWanted && !this.ambientRunning) {
+      this.startChristmasLoop();
     }
   }
 
-  /** Plays "Joyeux Anniversaire" softly on pure sine piano tones. */
-  public playBirthdayMelody(): void {
-    this.clearBirthdayTimers();
-    const ctx = this.ensureContext();
-    if (!ctx) return;
-
-    const beatSec = 0.56;
-    BIRTHDAY_MELODY.forEach((step) => {
-      const id = window.setTimeout(() => {
-        if (typeof document !== 'undefined' && document.hidden) return;
-        this.playSineVoice(
-          midiToFreq(step.midi),
-          0,
-          step.dur * beatSec,
-          step.vel,
-          true
-        );
-      }, Math.round(step.beat * beatSec * 1000));
-      this.birthdayTimers.push(id);
-    });
+  public stopManuscriptMusic(): void {
+    // Intentionally keep the Christmas sound active permanently unless user mutes.
   }
 
+  /** Intentionally silent so only "Vive le vent" plays across the entire site. */
+  public playBirthdayMelody(): void {}
+
   public dispose(): void {
-    this.clearLoopTimer();
-    this.clearBirthdayTimers();
-    this.musicMode = 'none';
+    this.clearChristmasTimers();
     if (this.ctx) {
       void this.ctx.close().catch(() => {});
       this.ctx = null;

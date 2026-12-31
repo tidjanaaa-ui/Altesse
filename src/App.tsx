@@ -15,16 +15,15 @@ const MOONLIT_SKY_IMAGE = '/src/assets/images/moonlit_night_sky_1798685792560.jp
 
 export default function App() {
   const [act, setAct] = useState<Act>('arrivee');
-  const [ambientPlaying, setAmbientPlaying] = useState(false);
+  const [ambientPlaying, setAmbientPlaying] = useState(true);
   const [manuscriptOpen, setManuscriptOpen] = useState(false);
   const [birthdayOpen, setBirthdayOpen] = useState(false);
   const [giftOpen, setGiftOpen] = useState(false);
 
   const skyRef = useRef<SkyController | null>(null);
   const actTimerRef = useRef<number | null>(null);
-  const autoPianoStartedRef = useRef(false);
   const userMutedRef = useRef(false);
-  const ambientPlayingRef = useRef(false);
+  const ambientPlayingRef = useRef(true);
 
   useEffect(() => {
     ambientPlayingRef.current = ambientPlaying;
@@ -81,27 +80,36 @@ export default function App() {
     };
   }, []);
 
-  // Automatically wake the soft nocturnal piano loop on the very first user gesture
-  // (browsers block autoplay audio until a first gesture) unless manually muted.
+  // Start the Christmas music permanently from the very first moment and keep it unlocked
+  // across every gesture and tab focus (browsers may suspend audio until first gesture).
   useEffect(() => {
-    const startAmbientOnFirstGesture = (e: Event) => {
-      const target = e.target as HTMLElement | null;
+    if (!userMutedRef.current) {
+      audioEngine.startChristmasLoop();
+    }
+
+    const resumeChristmasAudio = (e?: Event) => {
+      const target = e?.target as HTMLElement | null;
       if (target && target.closest('[data-audio-toggle="true"]')) {
         return;
       }
-      if (!autoPianoStartedRef.current && !userMutedRef.current) {
-        autoPianoStartedRef.current = true;
+      if (!userMutedRef.current) {
         audioEngine.unlock();
-        const playing = audioEngine.toggleAmbient();
-        setAmbientPlaying(playing);
       }
     };
 
-    window.addEventListener('pointerdown', startAmbientOnFirstGesture, { passive: true });
-    window.addEventListener('keydown', startAmbientOnFirstGesture, { passive: true });
+    window.addEventListener('pointerdown', resumeChristmasAudio, { passive: true });
+    window.addEventListener('touchstart', resumeChristmasAudio, { passive: true });
+    window.addEventListener('click', resumeChristmasAudio, { passive: true });
+    window.addEventListener('keydown', resumeChristmasAudio, { passive: true });
+    window.addEventListener('scroll', resumeChristmasAudio, { passive: true });
+    document.addEventListener('visibilitychange', resumeChristmasAudio);
     return () => {
-      window.removeEventListener('pointerdown', startAmbientOnFirstGesture);
-      window.removeEventListener('keydown', startAmbientOnFirstGesture);
+      window.removeEventListener('pointerdown', resumeChristmasAudio);
+      window.removeEventListener('touchstart', resumeChristmasAudio);
+      window.removeEventListener('click', resumeChristmasAudio);
+      window.removeEventListener('keydown', resumeChristmasAudio);
+      window.removeEventListener('scroll', resumeChristmasAudio);
+      document.removeEventListener('visibilitychange', resumeChristmasAudio);
     };
   }, []);
 
@@ -137,11 +145,12 @@ export default function App() {
   }, []);
 
   const handleToggleAmbient = useCallback(() => {
-    audioEngine.unlock();
-    autoPianoStartedRef.current = true;
     const playing = audioEngine.toggleAmbient();
     userMutedRef.current = !playing;
     setAmbientPlaying(playing);
+    if (playing) {
+      audioEngine.unlock();
+    }
   }, []);
 
   const handleBeginReveal = useCallback(() => {
@@ -345,10 +354,10 @@ export default function App() {
           onClick={handleToggleAmbient}
           aria-label={
             ambientPlaying
-              ? 'Couper le piano nocturne'
-              : 'Activer le piano nocturne'
+              ? 'Couper la musique de Noël'
+              : 'Activer la musique de Noël'
           }
-          title={ambientPlaying ? 'Couper le piano' : 'Piano nocturne'}
+          title={ambientPlaying ? 'Couper la musique de Noël' : 'Musique de Noël'}
           className="fixed right-5 top-5 z-30 flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm border border-[#C9A45C]/45 bg-[#090D18]/65 text-[#E4C47C] backdrop-blur-sm transition-colors hover:border-[#E4C47C] hover:bg-[#C9A45C]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E4C47C]"
         >
           {ambientPlaying ? (
