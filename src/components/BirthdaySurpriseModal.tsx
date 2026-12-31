@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Lock } from 'lucide-react';
 import { AgedParchmentModal } from './AgedParchmentModal';
 import { CountdownDisplay, useCountdown } from './CountdownDisplay';
+
+const BIRTHDAY_PORTRAIT = '/assets/aistudio/photo_anniversaire.jpg';
+const COTTON_PAPER_TEXTURE = '/src/assets/images/realistic_cotton_envelope_1798685791998.jpg';
 
 interface BirthdaySurpriseModalProps {
   open: boolean;
@@ -11,6 +14,102 @@ interface BirthdaySurpriseModalProps {
 }
 
 const BIRTHDAY_TARGET_ISO = '2027-01-05T00:00:00Z';
+
+function BirthdayPhotoEnvelope({
+  opened,
+  onOpen,
+  photoError,
+  onPhotoError,
+  closedLabel,
+  openLabel,
+  caption,
+}: {
+  opened: boolean;
+  onOpen: () => void;
+  photoError: boolean;
+  onPhotoError: () => void;
+  closedLabel: string;
+  openLabel: string;
+  caption: string;
+}) {
+  return (
+    <div className="mt-8 flex flex-col items-center">
+      <p className="mb-4 font-sans text-[11px] tracking-[0.2em] text-[#7A2D3A] uppercase">
+        {opened ? openLabel : closedLabel}
+      </p>
+
+      {!opened ? (
+        <button
+          type="button"
+          onClick={onOpen}
+          aria-label="Ouvrir l'enveloppe d'anniversaire contenant ta photo"
+          className="group relative w-full max-w-[320px] cursor-pointer overflow-visible rounded-[3px] shadow-[0_22px_48px_rgba(62,36,8,0.28)] transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#7A4E22]"
+        >
+          <div
+            className="relative aspect-[4/2.65] w-full overflow-hidden rounded-[3px] border border-[#8E622A]/45"
+            style={{
+              backgroundImage: `url(${COTTON_PAPER_TEXTURE})`,
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-[#FFFDF7]/58 via-[#F6ECDA]/28 to-[#C4AA80]/45" />
+            <svg
+              viewBox="0 0 320 212"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full"
+            >
+              <polygon points="0,0 160,118 0,212" fill="rgba(232,216,188,0.52)" />
+              <polygon points="320,0 160,118 320,212" fill="rgba(202,178,138,0.52)" />
+              <polygon points="0,212 160,104 320,212" fill="rgba(248,238,218,0.72)" />
+              <polyline
+                points="0,212 160,104 320,212"
+                fill="none"
+                stroke="rgba(122,78,34,0.28)"
+                strokeWidth="1.2"
+              />
+              <polygon points="0,0 320,0 160,124" fill="rgba(252,244,228,0.88)" />
+              <polyline
+                points="0,0 160,124 320,0"
+                fill="none"
+                stroke="rgba(122,78,34,0.34)"
+                strokeWidth="1.2"
+              />
+            </svg>
+            {/* Golden wax seal button */}
+            <span className="absolute left-1/2 top-[56%] flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-[#8E622A]/65 bg-gradient-to-br from-[#F7E09E] via-[#CFA24B] to-[#8F631F] font-display text-xs font-semibold tracking-[0.08em] text-[#3B2105] shadow-[0_8px_18px_rgba(48,26,6,0.38),inset_0_2px_4px_rgba(255,248,218,0.75)] transition-transform duration-300 group-hover:scale-108">
+              5 janv.
+            </span>
+            <span className="absolute inset-x-0 bottom-3 text-center font-display text-sm italic text-[#4E2A10]">
+              Cliquer pour ouvrir
+            </span>
+          </div>
+        </button>
+      ) : (
+        <figure className="animate-parchment-in w-full max-w-[330px] rounded-[2px] border border-[#8E622A]/45 bg-[#FFFDF8] p-3 shadow-[0_24px_56px_rgba(58,32,12,0.28)]">
+          <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[1px] bg-[#EFE4CC]">
+            {!photoError ? (
+              <img
+                src={BIRTHDAY_PORTRAIT}
+                alt="Mame Anna Diop rayonnante en robe brodée ivoire et voile doré"
+                onError={onPhotoError}
+                className="h-full w-full object-cover object-[50%_26%]"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center p-6 text-center font-display text-xl text-[#5B1D27]">
+                Mame Anna Diop · 5 janvier 2027
+              </div>
+            )}
+          </div>
+          <figcaption className="mt-3 pb-1 text-center font-script text-2xl text-[#5B1D27]">
+            {caption}
+          </figcaption>
+        </figure>
+      )}
+    </div>
+  );
+}
 
 export function BirthdaySurpriseModal({
   open,
@@ -22,6 +121,14 @@ export function BirthdaySurpriseModal({
   const [extinguished, setExtinguished] = useState(false);
   const [peekAttempt, setPeekAttempt] = useState(false);
   const [lockShake, setLockShake] = useState(false);
+  const [photoEnvelopeOpen, setPhotoEnvelopeOpen] = useState(false);
+  const [photoError, setPhotoError] = useState(false);
+
+  useEffect(() => {
+    if (!open) {
+      setPhotoEnvelopeOpen(false);
+    }
+  }, [open]);
 
   const handleBlowCandle = () => {
     if (extinguished) return;
@@ -44,7 +151,7 @@ export function BirthdaySurpriseModal({
       maxWidthClass="max-w-[740px]"
     >
       {!countdown.arrived ? (
-        /* STRICTLY LOCKED before January 5, 2027 at midnight — pure suspense! */
+        /* Birthday letter & candle stay strictly locked before January 5; photo envelope is visible while waiting */
         <div className="mx-auto flex max-w-[54ch] flex-col items-center py-6 text-center text-[#3A210C]">
           <p className="font-sans text-[11px] tracking-[0.24em] text-[#7A2D3A] uppercase">
             Surprise scellée · 5 janvier 2027
@@ -81,16 +188,26 @@ export function BirthdaySurpriseModal({
           </div>
 
           <p className="mt-6 font-hand text-[22px] leading-[1.75] text-[#3B220D] sm:text-[23px]">
-            Ce parchemin renferme un secret réservé exclusivement au jour sacré de ta naissance.
-            Il restera scellé jusqu’au 5 janvier 2027 à minuit, sous la brise fraîche du Sénégal.
+            La lettre et la bougie restent scellées jusqu’au 5 janvier 2027 à minuit. En
+            attendant ce jour sacré, voici déjà une enveloppe que tu peux ouvrir dès maintenant.
           </p>
+
+          <BirthdayPhotoEnvelope
+            opened={photoEnvelopeOpen}
+            onOpen={() => setPhotoEnvelopeOpen(true)}
+            photoError={photoError}
+            onPhotoError={() => setPhotoError(true)}
+            closedLabel="En attendant le 5 janvier · Une enveloppe pour toi"
+            openLabel="Aperçu gardé pour ton anniversaire"
+            caption="En attendant le 5 janvier 2027"
+          />
 
           <button
             type="button"
             onClick={handleTryOpenLocked}
-            className="mt-7 cursor-pointer rounded-sm border border-[#7A4E22]/60 bg-[#F2DFB4]/65 px-7 py-2.5 font-sans text-xs font-medium tracking-[0.16em] text-[#4E2216] uppercase transition-colors hover:bg-[#7A4E22] hover:text-[#FBF4E4] whitespace-nowrap shrink-0"
+            className="mt-8 cursor-pointer rounded-sm border border-[#7A4E22]/60 bg-[#F2DFB4]/65 px-7 py-2.5 font-sans text-xs font-medium tracking-[0.16em] text-[#4E2216] uppercase transition-colors hover:bg-[#7A4E22] hover:text-[#FBF4E4] whitespace-nowrap shrink-0"
           >
-            Tenter d’ouvrir maintenant
+            Tenter d’ouvrir la surprise
           </button>
 
           {peekAttempt && (
@@ -98,8 +215,8 @@ export function BirthdaySurpriseModal({
               role="status"
               className="animate-parchment-in mt-5 max-w-md border-t border-[#7A4E22]/30 pt-4 font-hand text-[21px] italic text-[#6E222A]"
             >
-              Pas encore, mon Altesse… Reviens le 5 janvier pour découvrir ce que mon cœur a gardé
-              pour toi.
+              Pas encore, mon Altesse… Reviens le 5 janvier pour découvrir la lettre et souffler
+              ta bougie.
             </p>
           )}
         </div>
@@ -130,6 +247,19 @@ export function BirthdaySurpriseModal({
               et faire de toi la femme la plus heureuse du monde, ma reine.
             </p>
           </div>
+
+          <BirthdayPhotoEnvelope
+            opened={photoEnvelopeOpen}
+            onOpen={() => {
+              setPhotoEnvelopeOpen(true);
+              onCandleBlown();
+            }}
+            photoError={photoError}
+            onPhotoError={() => setPhotoError(true)}
+            closedLabel="Une enveloppe rien que pour toi"
+            openLabel="Portrait conservé pour ce jour sacré"
+            caption="À ma reine, en ce 5 janvier 2027"
+          />
 
           {/* Interactive Golden Birthday Candle */}
           <div className="mt-9 flex flex-col items-center">

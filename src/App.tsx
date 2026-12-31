@@ -40,6 +40,47 @@ export default function App() {
     };
   }, []);
 
+  // Silently preload Act III assets during idle time so opening the letter feels instantaneous
+  useEffect(() => {
+    const urls = [
+      '/src/assets/images/sealed_white_letter_1798685411731.jpg',
+      '/src/assets/images/triptych_lumiere_1798685413735.jpg',
+      '/src/assets/images/triptych_rarete_1798685413125.jpg',
+      '/src/assets/images/burgundy_velvet_texture_1798688142791.jpg',
+      '/assets/aistudio/video_altesse_poster.jpg',
+      '/assets/aistudio/IMG_20261231_162959_332_7321652d.jpg',
+      '/assets/aistudio/photo_amies.jpg',
+      '/assets/aistudio/photo_anniversaire.jpg',
+    ];
+    let cancelled = false;
+    const warm = () => {
+      if (cancelled) return;
+      urls.forEach((src) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+      });
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(warm, { timeout: 1400 });
+      return () => {
+        cancelled = true;
+        win.cancelIdleCallback?.(id);
+      };
+    }
+    const timerId = window.setTimeout(warm, 600);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timerId);
+    };
+  }, []);
+
   // Automatically wake the soft nocturnal piano loop on the very first user gesture
   // (browsers block autoplay audio until a first gesture) unless manually muted.
   useEffect(() => {
@@ -252,6 +293,8 @@ export default function App() {
           src={MOONLIT_SKY_IMAGE}
           alt=""
           referrerPolicy="no-referrer"
+          fetchPriority="high"
+          decoding="sync"
           className={`h-full w-full object-cover object-[71%_32%] transition-opacity duration-1000 ${
             act === 'lettre'
               ? 'opacity-48 brightness-105'
