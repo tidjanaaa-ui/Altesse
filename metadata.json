@@ -1,0 +1,6 @@
+{
+  "name": "Pour mon Altesse, 2027",
+  "description": "Vœux du Nouvel An 2027 et lettre éditoriale dédiés à Mame Anna Diop, avec son anniversaire du 5 janvier et des références au Sénégal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

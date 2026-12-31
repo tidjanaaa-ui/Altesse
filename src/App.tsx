@@ -1,0 +1,361 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Volume2, VolumeX } from 'lucide-react';
+import { BirthdaySurpriseModal } from './components/BirthdaySurpriseModal';
+import { EditorialAct } from './components/EditorialAct';
+import { EnvelopeAct } from './components/EnvelopeAct';
+import { FloatingWishesLanes } from './components/FloatingWishesLanes';
+import { GiftFinaleModal } from './components/GiftBoxFinale';
+import { MidnightSkyCanvas, SkyController } from './components/MidnightSkyCanvas';
+import { SecretManuscriptModal } from './components/SecretManuscriptModal';
+import { audioEngine } from './lib/audioEngine';
+
+type Act = 'arrivee' | 'revelation' | 'lettre';
+
+const MOONLIT_SKY_IMAGE = '/src/assets/images/moonlit_night_sky_1798685792560.jpg';
+
+export default function App() {
+  const [act, setAct] = useState<Act>('arrivee');
+  const [ambientPlaying, setAmbientPlaying] = useState(false);
+  const [manuscriptOpen, setManuscriptOpen] = useState(false);
+  const [birthdayOpen, setBirthdayOpen] = useState(false);
+  const [giftOpen, setGiftOpen] = useState(false);
+
+  const skyRef = useRef<SkyController | null>(null);
+  const actTimerRef = useRef<number | null>(null);
+  const autoPianoStartedRef = useRef(false);
+  const userMutedRef = useRef(false);
+  const ambientPlayingRef = useRef(false);
+
+  useEffect(() => {
+    ambientPlayingRef.current = ambientPlaying;
+  }, [ambientPlaying]);
+
+  // Clean up audio & timers on unmount
+  useEffect(() => {
+    return () => {
+      if (actTimerRef.current !== null) {
+        window.clearTimeout(actTimerRef.current);
+      }
+      audioEngine.dispose();
+    };
+  }, []);
+
+  // Automatically wake the soft nocturnal piano loop on the very first user gesture
+  // (browsers block autoplay audio until a first gesture) unless manually muted.
+  useEffect(() => {
+    const startAmbientOnFirstGesture = (e: Event) => {
+      const target = e.target as HTMLElement | null;
+      if (target && target.closest('[data-audio-toggle="true"]')) {
+        return;
+      }
+      if (!autoPianoStartedRef.current && !userMutedRef.current) {
+        autoPianoStartedRef.current = true;
+        audioEngine.unlock();
+        const playing = audioEngine.toggleAmbient();
+        setAmbientPlaying(playing);
+      }
+    };
+
+    window.addEventListener('pointerdown', startAmbientOnFirstGesture, { passive: true });
+    window.addEventListener('keydown', startAmbientOnFirstGesture, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', startAmbientOnFirstGesture);
+      window.removeEventListener('keydown', startAmbientOnFirstGesture);
+    };
+  }, []);
+
+  // Global touch/click firework + petal shower + pure harmonic sound outside interactive controls
+  useEffect(() => {
+    const handlePointerDown = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+
+      if (
+        target.closest(
+          'button, a, input, textarea, select, label, [role="dialog"], [role="button"], [data-interactive-modal="true"]'
+        )
+      ) {
+        return;
+      }
+
+      audioEngine.unlock();
+      audioEngine.playFireworkChime();
+      skyRef.current?.burstAt(e.clientX, e.clientY, 14);
+    };
+
+    window.addEventListener('pointerdown', handlePointerDown);
+    return () => {
+      window.removeEventListener('pointerdown', handlePointerDown);
+    };
+  }, []);
+
+  const handleAutoFirework = useCallback(() => {
+    if (ambientPlayingRef.current && !document.hidden) {
+      audioEngine.playFireworkChime();
+    }
+  }, []);
+
+  const handleToggleAmbient = useCallback(() => {
+    audioEngine.unlock();
+    autoPianoStartedRef.current = true;
+    const playing = audioEngine.toggleAmbient();
+    userMutedRef.current = !playing;
+    setAmbientPlaying(playing);
+  }, []);
+
+  const handleBeginReveal = useCallback(() => {
+    audioEngine.unlock();
+    audioEngine.playEnvelopeArpeggio();
+    skyRef.current?.burstSidesAndTop(1.15);
+
+    if (actTimerRef.current !== null) {
+      window.clearTimeout(actTimerRef.current);
+    }
+    actTimerRef.current = window.setTimeout(() => {
+      setAct('revelation');
+      skyRef.current?.burstSidesAndTop(1.0);
+      actTimerRef.current = null;
+    }, 1650);
+  }, []);
+
+  const handleReplayExplosion = useCallback(() => {
+    audioEngine.unlock();
+    audioEngine.playEnvelopeArpeggio();
+    skyRef.current?.burstSidesAndTop(1.3);
+  }, []);
+
+  const handleEnterLetter = useCallback(() => {
+    audioEngine.unlock();
+    setAct('lettre');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleReplayEnvelope = useCallback(() => {
+    setManuscriptOpen(false);
+    setBirthdayOpen(false);
+    setAct('arrivee');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleOpenManuscript = useCallback(() => {
+    audioEngine.unlock();
+    setManuscriptOpen(true);
+    audioEngine.startManuscriptMusic();
+    skyRef.current?.launchGoldenShower();
+  }, []);
+
+  const handleCloseManuscript = useCallback(() => {
+    setManuscriptOpen(false);
+    audioEngine.stopManuscriptMusic();
+  }, []);
+
+  const handleSealCrack = useCallback((step: 1 | 2 | 3) => {
+    audioEngine.unlock();
+    audioEngine.playSealCrack(step);
+    if (step === 3) {
+      skyRef.current?.launchGoldenShower();
+    }
+  }, []);
+
+  const handleLockedBirthdayTap = useCallback(() => {
+    audioEngine.unlock();
+    audioEngine.playLockedChime();
+  }, []);
+
+  const handleScratchTick = useCallback(() => {
+    audioEngine.unlock();
+    audioEngine.playScratchGlint();
+  }, []);
+
+  const handleScratchRevealed = useCallback(() => {
+    audioEngine.unlock();
+    audioEngine.playRevealLoveChord();
+    skyRef.current?.launchGoldenShower();
+  }, []);
+
+  const isBirthdayUnlocked = useCallback(() => {
+    return Date.now() >= new Date('2027-01-05T00:00:00Z').getTime();
+  }, []);
+
+  const handleSelectJanuaryBirthday = useCallback(() => {
+    audioEngine.unlock();
+    if (isBirthdayUnlocked()) {
+      audioEngine.playBirthdayMelody();
+      skyRef.current?.launchGoldenShower();
+    } else {
+      audioEngine.playLockedChime();
+    }
+  }, [isBirthdayUnlocked]);
+
+  const handleOpenBirthdaySurprise = useCallback(() => {
+    audioEngine.unlock();
+    setBirthdayOpen(true);
+    if (isBirthdayUnlocked()) {
+      audioEngine.playBirthdayMelody();
+    } else {
+      audioEngine.playLockedChime();
+    }
+  }, [isBirthdayUnlocked]);
+
+  const handleCloseBirthdaySurprise = useCallback(() => {
+    setBirthdayOpen(false);
+  }, []);
+
+  const handleCandleBlown = useCallback(() => {
+    audioEngine.unlock();
+    audioEngine.playCandleWishChord();
+    audioEngine.playBirthdayMelody();
+    skyRef.current?.burstSidesAndTop(1.2);
+    skyRef.current?.launchGoldenShower();
+  }, []);
+
+  const handleLaunchWish = useCallback(() => {
+    audioEngine.unlock();
+    audioEngine.playLanternTone();
+    skyRef.current?.launchLantern();
+  }, []);
+
+  const handleTriggerFireworks = useCallback(() => {
+    audioEngine.unlock();
+    audioEngine.playFireworkChime();
+    skyRef.current?.burstSidesAndTop(1.25);
+  }, []);
+
+  const handleOpenGift = useCallback(() => {
+    audioEngine.unlock();
+    setGiftOpen(true);
+    audioEngine.playEnvelopeArpeggio();
+    audioEngine.playCandleWishChord();
+    skyRef.current?.burstSidesAndTop(1.3);
+    skyRef.current?.launchGoldenShower();
+  }, []);
+
+  const handleCloseGift = useCallback(() => {
+    setGiftOpen(false);
+  }, []);
+
+  const handleReplayGift = useCallback(() => {
+    audioEngine.unlock();
+    audioEngine.playEnvelopeArpeggio();
+    skyRef.current?.burstSidesAndTop(1.3);
+    skyRef.current?.launchGoldenShower();
+  }, []);
+
+  return (
+    <main className="relative min-h-screen w-full overflow-x-clip bg-[#070A12] text-[#FBF9F5]">
+      {/* Real photorealistic moonlit night sky backdrop — moon framed at 71%/32% on ALL viewports */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
+      >
+        <img
+          src={MOONLIT_SKY_IMAGE}
+          alt=""
+          referrerPolicy="no-referrer"
+          className={`h-full w-full object-cover object-[71%_32%] transition-opacity duration-1000 ${
+            act === 'lettre'
+              ? 'opacity-48 brightness-105'
+              : 'opacity-100 brightness-118 contrast-105'
+          }`}
+        />
+        {/* Subtle radiant silver-gold halo reinforcing the luminous moon */}
+        {act !== 'lettre' && (
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle at 71% 32%, rgba(255,244,210,0.22) 0%, rgba(228,196,124,0.08) 12%, transparent 32%)',
+            }}
+          />
+        )}
+        {/* Measured scrim keeping the upper moon crystal clear while ensuring crisp text contrast */}
+        <div
+          className={`absolute inset-0 transition-opacity duration-1000 ${
+            act === 'lettre'
+              ? 'bg-gradient-to-b from-[#070A12]/66 via-[#090D18]/78 to-[#070A12]/90'
+              : 'bg-gradient-to-b from-[#050811]/38 via-transparent to-[#060912]/58'
+          }`}
+        />
+      </div>
+
+      {/* Fixed interactive sky canvas (rockets, bursts, shooting stars, petals, lanterns) */}
+      <MidnightSkyCanvas
+        ref={skyRef}
+        mode={act}
+        onAutoFirework={handleAutoFirework}
+      />
+
+      {/* Act I lateral lanes with 1 000 unique French wishes rising immediately */}
+      <FloatingWishesLanes active={act === 'arrivee'} />
+
+      {/* Discreet ambient piano toggle during Act I & II */}
+      {act !== 'lettre' && (
+        <button
+          type="button"
+          data-audio-toggle="true"
+          onClick={handleToggleAmbient}
+          aria-label={
+            ambientPlaying
+              ? 'Couper le piano nocturne'
+              : 'Activer le piano nocturne'
+          }
+          title={ambientPlaying ? 'Couper le piano' : 'Piano nocturne'}
+          className="fixed right-5 top-5 z-30 flex h-10 w-10 cursor-pointer items-center justify-center rounded-sm border border-[#C9A45C]/45 bg-[#090D18]/65 text-[#E4C47C] backdrop-blur-sm transition-colors hover:border-[#E4C47C] hover:bg-[#C9A45C]/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E4C47C]"
+        >
+          {ambientPlaying ? (
+            <Volume2 className="h-4 w-4" />
+          ) : (
+            <VolumeX className="h-4 w-4" />
+          )}
+        </button>
+      )}
+
+      {/* Act I & Act II OR Act III */}
+      {act === 'lettre' ? (
+        <EditorialAct
+          ambientPlaying={ambientPlaying}
+          onToggleAmbient={handleToggleAmbient}
+          onLaunchWish={handleLaunchWish}
+          onOpenManuscript={handleOpenManuscript}
+          onSelectJanuaryBirthday={handleSelectJanuaryBirthday}
+          onOpenBirthdaySurprise={handleOpenBirthdaySurprise}
+          onOpenGift={handleOpenGift}
+          onTriggerFireworks={handleTriggerFireworks}
+          onReplayEnvelope={handleReplayEnvelope}
+        />
+      ) : (
+        <EnvelopeAct
+          act={act}
+          onCrackStep={handleSealCrack}
+          onBeginReveal={handleBeginReveal}
+          onReplayExplosion={handleReplayExplosion}
+          onEnterLetter={handleEnterLetter}
+        />
+      )}
+
+      {/* Portal-mounted Secret Manuscript (aged golden parchment with 3-click wax seal) */}
+      <SecretManuscriptModal
+        open={manuscriptOpen}
+        onClose={handleCloseManuscript}
+        onSealCrack={handleSealCrack}
+        onScratchTick={handleScratchTick}
+        onScratchRevealed={handleScratchRevealed}
+      />
+
+      {/* Portal-mounted January 5 Birthday Double Surprise (strictly locked before Jan 5) */}
+      <BirthdaySurpriseModal
+        open={birthdayOpen}
+        onClose={handleCloseBirthdaySurprise}
+        onCandleBlown={handleCandleBlown}
+        onLockedTap={handleLockedBirthdayTap}
+      />
+
+      {/* Portal-mounted Grand Gift Finale */}
+      <GiftFinaleModal
+        open={giftOpen}
+        onClose={handleCloseGift}
+        onReplayCelebration={handleReplayGift}
+      />
+    </main>
+  );
+}

@@ -1,0 +1,374 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-serif: "Lora", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-script: "Pinyon Script", cursive;
+  --font-hand: "Charm", cursive;
+
+  --color-midnight-950: #070A12;
+  --color-midnight-900: #0C101E;
+  --color-midnight-800: #131829;
+  --color-paper: #FBF9F5;
+  --color-paper-warm: #F4EFE6;
+  --color-ink: #1C1917;
+  --color-ink-muted: #57534E;
+  --color-gold: #C9A45C;
+  --color-gold-light: #E4C47C;
+  --color-gold-deep: #967231;
+  --color-burgundy: #7F2D3A;
+  --color-burgundy-deep: #5B1D27;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #070A12;
+    color: #FBF9F5;
+    font-family: var(--font-serif);
+  }
+
+  body {
+    overflow-x: hidden;
+    background: linear-gradient(180deg, #070A12 0%, #0D1221 55%, #131829 100%);
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  button, a, input, textarea {
+    outline-color: #C9A45C;
+  }
+}
+
+/* Velvet midnight gradient backdrop */
+.bg-velvet-sky {
+  background: radial-gradient(ellipse at 50% 25%, #131829 0%, #0B0F1D 52%, #070A12 100%);
+}
+
+/* Subtle cotton paper texture */
+.cotton-paper {
+  background-color: #F8F4EC;
+  background-image:
+    radial-gradient(rgba(160, 130, 82, 0.08) 0.75px, transparent 0.75px),
+    radial-gradient(rgba(255, 255, 255, 0.55) 0.75px, transparent 0.75px),
+    linear-gradient(145deg, #FCF9F2 0%, #F4ECE0 52%, #ECE1CE 100%);
+  background-size: 18px 18px, 24px 24px, 100% 100%;
+  background-position: 0 0, 9px 9px, 0 0;
+}
+
+/* Aged golden parchment surface for secret manuscript & birthday surprise */
+.aged-parchment {
+  background-color: #EBD3A2;
+  background-image:
+    radial-gradient(ellipse at 20% 18%, rgba(255, 244, 214, 0.78) 0%, transparent 55%),
+    radial-gradient(ellipse at 82% 85%, rgba(168, 121, 52, 0.34) 0%, transparent 58%),
+    radial-gradient(ellipse at 50% 50%, rgba(246, 224, 174, 0.55) 0%, rgba(212, 172, 106, 0.42) 100%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(120, 82, 34, 0.025) 0px,
+      rgba(120, 82, 34, 0.025) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(120, 82, 34, 0.018) 0px,
+      rgba(120, 82, 34, 0.018) 1px,
+      transparent 1px,
+      transparent 6px
+    );
+  box-shadow:
+    inset 0 0 70px rgba(132, 86, 28, 0.38),
+    inset 0 0 24px rgba(102, 64, 18, 0.25),
+    0 32px 90px rgba(4, 6, 12, 0.75);
+}
+
+/* Realistic molten gold wax seal */
+.wax-seal-gold {
+  background: radial-gradient(circle at 34% 28%, #F6DE9D 0%, #D9B15E 32%, #A67B30 70%, #6F4E17 100%);
+  box-shadow:
+    0 10px 24px rgba(7, 10, 18, 0.45),
+    inset 0 2px 5px rgba(255, 245, 210, 0.65),
+    inset 0 -5px 10px rgba(68, 43, 10, 0.62);
+}
+
+.wax-seal-inner {
+  background: radial-gradient(circle at 60% 65%, #D6AE5A 0%, #9E7229 65%, #7C5619 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(62, 38, 8, 0.68),
+    inset 0 -1px 3px rgba(255, 238, 190, 0.45);
+}
+
+/* 3D envelope & gift box perspective helpers */
+.envelope-stage {
+  perspective: 1500px;
+}
+
+.gift-scene {
+  perspective: 1100px;
+}
+
+.envelope-flap {
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  transition: transform 980ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.envelope-flap-open {
+  transform: rotateX(-176deg);
+}
+
+.envelope-card-rise {
+  transition: transform 1100ms cubic-bezier(0.16, 1, 0.3, 1), opacity 800ms ease;
+  will-change: transform, opacity;
+}
+
+/* Lateral wish rise animation (GPU-composited only) */
+@keyframes wishAscend {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8vh, 0);
+  }
+  8% {
+    opacity: 0.9;
+  }
+  88% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -118vh, 0);
+  }
+}
+
+.animate-wish-ascend {
+  animation-name: wishAscend;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+
+/* Soft modal entrance */
+@keyframes veilFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes parchmentRise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-veil-in {
+  animation: veilFadeIn 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-parchment-in {
+  animation: parchmentRise 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Falling petals inside parchment modals */
+@keyframes modalPetalDrift {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% { opacity: 0.75; }
+  88% { opacity: 0.6; }
+  100% {
+    transform: translate3d(var(--drift-x, 40px), 108vh, 0) rotate(var(--spin, 260deg));
+    opacity: 0;
+  }
+}
+
+.animate-modal-petal {
+  animation: modalPetalDrift var(--dur, 9s) linear infinite;
+  animation-delay: var(--delay, 0s);
+  will-change: transform, opacity;
+}
+
+/* Candle flame flicker */
+@keyframes flameSway {
+  0%, 100% {
+    transform: scale(1, 1) rotate(-1.5deg);
+    opacity: 0.96;
+  }
+  25% {
+    transform: scale(0.95, 1.07) rotate(1.8deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.03, 0.97) rotate(-0.8deg);
+    opacity: 0.92;
+  }
+  75% {
+    transform: scale(0.97, 1.05) rotate(2.1deg);
+    opacity: 0.99;
+  }
+}
+
+.animate-flame {
+  transform-origin: center bottom;
+  animation: flameSway 1.7s ease-in-out infinite;
+}
+
+@keyframes smokeDrift {
+  0% {
+    opacity: 0.55;
+    transform: translate3d(0, 0, 0) scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(18px, -74px, 0) scale(2.2);
+  }
+}
+
+.animate-smoke {
+  animation: smokeDrift 2.4s ease-out forwards;
+}
+
+/* Drop cap for editorial Grand Letter */
+.editorial-dropcap::first-letter {
+  font-family: var(--font-display);
+  font-size: 4.5rem;
+  line-height: 0.82;
+  font-weight: 600;
+  float: left;
+  margin-right: 0.6rem;
+  margin-top: 0.15rem;
+  color: #7F2D3A;
+}
+
+/* Wax seal progressive fracture shake & flying shard burst */
+@keyframes sealShake {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  20% { transform: translate3d(-2.5px, 1px, 0) rotate(-3deg); }
+  45% { transform: translate3d(2.5px, -1.5px, 0) rotate(2.8deg); }
+  70% { transform: translate3d(-1.5px, 0.5px, 0) rotate(-1.5deg); }
+}
+
+@keyframes waxShardFly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate3d(var(--sx, 30px), calc(var(--sy, -20px) + 46px), 0) rotate(var(--sr, 120deg)) scale(0.45);
+  }
+}
+
+.animate-seal-shake {
+  animation: sealShake 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-wax-shard {
+  animation: waxShardFly 820ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Gentle subtle horizontal shimmer for gold hairline */
+.gold-rule {
+  background: linear-gradient(90deg, transparent 0%, rgba(201, 164, 92, 0.72) 50%, transparent 100%);
+}
+
+/* Grand Gift Finale choreographed reveal */
+@keyframes finaleRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.96);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes finaleHaloPulse {
+  0%, 100% {
+    opacity: 0.68;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes goldShimmerSweep {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.gold-shimmer-text {
+  background: linear-gradient(110deg, #C9A45C 0%, #FFF3CF 38%, #E4C47C 54%, #FFF7DE 70%, #C9A45C 100%);
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldShimmerSweep 5.8s ease-in-out infinite;
+}
+
+.animate-finale-halo {
+  animation: finaleHaloPulse 4.6s ease-in-out infinite;
+}
+
+.animate-finale-step-1 {
+  opacity: 0;
+  animation: finaleRise 950ms cubic-bezier(0.16, 1, 0.3, 1) 120ms forwards;
+}
+
+.animate-finale-step-2 {
+  opacity: 0;
+  animation: finaleRise 950ms cubic-bezier(0.16, 1, 0.3, 1) 680ms forwards;
+}
+
+.animate-finale-step-3 {
+  opacity: 0;
+  animation: finaleRise 900ms cubic-bezier(0.16, 1, 0.3, 1) 1220ms forwards;
+}
+
+.animate-finale-step-4 {
+  opacity: 0;
+  animation: finaleRise 850ms cubic-bezier(0.16, 1, 0.3, 1) 1680ms forwards;
+}
+
+/* Accessibility: respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-wish-ascend,
+  .animate-modal-petal,
+  .animate-flame,
+  .animate-finale-halo,
+  .gold-shimmer-text {
+    animation: none !important;
+  }
+  .animate-finale-step-1,
+  .animate-finale-step-2,
+  .animate-finale-step-3,
+  .animate-finale-step-4 {
+    opacity: 1 !important;
+    animation: none !important;
+  }
+  .envelope-flap,
+  .envelope-card-rise {
+    transition-duration: 120ms !important;
+  }
+}
