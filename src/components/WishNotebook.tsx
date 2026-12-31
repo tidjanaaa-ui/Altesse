@@ -93,20 +93,20 @@ export function WishNotebook({ onWishLaunched }: WishNotebookProps) {
     <section
       id="vos-voeux"
       aria-labelledby="notebook-title"
-      className="bg-[#F4EFE6] px-6 py-24 text-[#1C1917] sm:px-10 sm:py-32"
+      className="border-t border-[#9A6E26]/28 bg-[#F6E9C8]/92 px-6 py-24 text-[#261406] sm:px-10 sm:py-32"
     >
       <div className="mx-auto max-w-[780px]">
         <header className="text-center">
-          <p className="font-sans text-[11px] tracking-[0.22em] text-[#7F2D3A] uppercase">
+          <p className="font-sans text-[11px] font-semibold tracking-[0.22em] text-[#7A2230] uppercase">
             Espace personnel · 2027
           </p>
           <h2
             id="notebook-title"
-            className="mt-4 font-display text-[clamp(2rem,3.6vw,3rem)] font-medium text-[#1C1917]"
+            className="mt-4 font-script text-[clamp(2.8rem,5vw,4.1rem)] leading-[1.12] text-[#4B1A22]"
           >
             Ton Carnet de Souhaits 2027
           </h2>
-          <p className="mx-auto mt-4 max-w-[54ch] font-serif text-[16px] leading-[1.78] text-[#57534E]">
+          <p className="mx-auto mt-4 max-w-[54ch] font-hand text-[21px] leading-[1.78] text-[#351D0A] sm:text-[22px]">
             Dépose ici les désirs, les projets et les prières que tu veux confier à cette nouvelle
             année. Chaque souhait écrit s’envole comme une lanterne et reste gardé précieusement sur
             cet appareil.
@@ -124,18 +124,18 @@ export function WishNotebook({ onWishLaunched }: WishNotebookProps) {
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               maxLength={220}
-              placeholder="Écris un souhait que tu souhaites voir fleurir en 2027…"
-              className="flex-1 rounded-sm border border-[#C9B99B] bg-[#FBF9F5] px-4 py-3.5 font-serif text-[15px] text-[#1C1917] placeholder:text-[#8A7F6E] focus:border-[#7F2D3A] focus:outline-none"
+              placeholder="Écris un souhait que tu veux voir fleurir en 2027…"
+              className="flex-1 rounded-sm border border-[#9A6E26]/55 bg-[#FFF9E8] px-4 py-3 font-hand text-[20px] text-[#261406] placeholder:text-[#7D5E34] focus:border-[#6E1F2C] focus:outline-none"
             />
             <button
               type="submit"
-              className="cursor-pointer rounded-sm border border-[#7F2D3A] bg-[#7F2D3A] px-7 py-3.5 font-sans text-xs font-medium tracking-[0.16em] text-[#FBF9F5] uppercase transition-colors duration-200 hover:bg-[#5B1D27] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7F2D3A] whitespace-nowrap shrink-0"
+              className="cursor-pointer rounded-sm border border-[#6E1F2C] bg-[#6E1F2C] px-7 py-3.5 font-sans text-xs font-semibold tracking-[0.16em] text-[#FFF8E8] uppercase transition-colors duration-200 hover:bg-[#521620] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6E1F2C] whitespace-nowrap shrink-0"
             >
               Lancer une lanterne
             </button>
           </div>
           {notice && (
-            <p className="mt-3 text-center font-serif text-sm italic text-[#7F2D3A]" role="status">
+            <p className="mt-3 text-center font-hand text-[19px] font-bold text-[#6E1F2C]" role="status">
               {notice}
             </p>
           )}
@@ -143,16 +143,16 @@ export function WishNotebook({ onWishLaunched }: WishNotebookProps) {
 
         {/* Quiet unboxed counter */}
         {wishes.length > 0 && (
-          <p className="mt-10 font-sans text-xs tracking-[0.14em] text-[#6B6255] uppercase tabular-nums">
+          <p className="mt-10 font-sans text-xs font-semibold tracking-[0.14em] text-[#6E491C] uppercase tabular-nums">
             {wishes.length} {wishes.length > 1 ? 'souhaits inscrits' : 'souhait inscrit'} ·{' '}
             {fulfilledCount} {fulfilledCount > 1 ? 'réalisés' : 'réalisé'}
           </p>
         )}
 
         {/* Saved wishes list */}
-        <div className="mt-4 divide-y divide-[#D9CEB8] border-y border-[#D9CEB8]">
+        <div className="mt-4 divide-y divide-[#9A6E26]/32 border-y border-[#9A6E26]/35">
           {wishes.length === 0 ? (
-            <p className="py-12 text-center font-serif text-[15px] italic text-[#736A5D]">
+            <p className="py-12 text-center font-hand text-[20px] text-[#5B3B16]">
               Ton carnet est vierge pour l’instant. Inscris ton premier vœu de 2027 pour allumer ta
               première lanterne dorée.
             </p>
@@ -171,25 +171,25 @@ export function WishNotebook({ onWishLaunched }: WishNotebookProps) {
                         ? 'Marquer ce souhait comme à réaliser'
                         : 'Marquer ce souhait comme réalisé'
                     }
-                    className={`mt-0.5 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors duration-200 ${
+                    className={`mt-1 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors duration-200 ${
                       wish.fulfilled
-                        ? 'border-[#7F2D3A] bg-[#7F2D3A] text-[#FBF9F5]'
-                        : 'border-[#B8A689] bg-transparent text-transparent hover:border-[#7F2D3A]'
+                        ? 'border-[#6E1F2C] bg-[#6E1F2C] text-[#FFF8E8]'
+                        : 'border-[#8D6424] bg-transparent text-transparent hover:border-[#6E1F2C]'
                     }`}
                   >
                     <Check className="h-3.5 w-3.5" />
                   </button>
                   <div className="min-w-0">
                     <p
-                      className={`font-serif text-[16px] leading-relaxed ${
+                      className={`font-hand text-[21px] leading-[1.55] ${
                         wish.fulfilled
-                          ? 'text-[#736A5D] line-through decoration-[#7F2D3A]/60'
-                          : 'text-[#1C1917]'
+                          ? 'text-[#6E5028] line-through decoration-[#6E1F2C]/65'
+                          : 'font-bold text-[#261406]'
                       }`}
                     >
                       {wish.text}
                     </p>
-                    <p className="mt-1 font-sans text-[11px] tracking-[0.06em] text-[#786E60]">
+                    <p className="mt-1 font-sans text-[11px] font-medium tracking-[0.06em] text-[#6E491C]">
                       {wish.createdAt}
                       {wish.fulfilled ? ' · Réalisé' : ''}
                     </p>
@@ -200,7 +200,7 @@ export function WishNotebook({ onWishLaunched }: WishNotebookProps) {
                   type="button"
                   onClick={() => removeWish(wish.id)}
                   aria-label="Supprimer ce souhait"
-                  className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-sm text-[#7A7062] transition-colors hover:bg-[#E7DEC9] hover:text-[#7F2D3A]"
+                  className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-sm text-[#6E491C] transition-colors hover:bg-[#E7CE93] hover:text-[#6E1F2C]"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>

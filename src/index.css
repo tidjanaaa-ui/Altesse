@@ -86,6 +86,31 @@
     0 32px 90px rgba(4, 6, 12, 0.75);
 }
 
+/* Luminous brushed antique-gold parchment backdrop for interior Act III */
+.golden-manuscript-bg {
+  background-color: #EED59B;
+  background-image:
+    radial-gradient(ellipse at 18% 12%, rgba(255, 248, 224, 0.85) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 28%, rgba(214, 168, 82, 0.42) 0%, transparent 52%),
+    radial-gradient(ellipse at 50% 62%, rgba(252, 236, 194, 0.65) 0%, transparent 58%),
+    radial-gradient(ellipse at 12% 88%, rgba(196, 146, 62, 0.35) 0%, transparent 52%),
+    linear-gradient(165deg, #F5E3B6 0%, #EBD090 42%, #E3C075 76%, #EDD294 100%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(122, 82, 24, 0.025) 0px,
+      rgba(122, 82, 24, 0.025) 1px,
+      transparent 1px,
+      transparent 5px
+    );
+}
+
+.golden-manuscript-band {
+  background-color: #E8C983;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 244, 210, 0.55) 0%, transparent 60%),
+    linear-gradient(180deg, rgba(246, 227, 178, 0.72) 0%, rgba(226, 190, 114, 0.58) 55%, rgba(242, 218, 164, 0.75) 100%);
+}
+
 /* Realistic molten gold wax seal */
 .wax-seal-gold {
   background: radial-gradient(circle at 34% 28%, #F6DE9D 0%, #D9B15E 32%, #A67B30 70%, #6F4E17 100%);

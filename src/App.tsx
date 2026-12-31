@@ -283,7 +283,13 @@ export default function App() {
   }, []);
 
   return (
-    <main className="relative min-h-screen w-full overflow-x-clip bg-[#070A12] text-[#FBF9F5]">
+    <main
+      className={`relative min-h-screen w-full overflow-x-clip transition-colors duration-700 ${
+        act === 'lettre'
+          ? 'golden-manuscript-bg text-[#261406]'
+          : 'bg-[#070A12] text-[#FBF9F5]'
+      }`}
+    >
       {/* Real photorealistic moonlit night sky backdrop — moon framed at 71%/32% on ALL viewports */}
       <div
         aria-hidden="true"
@@ -297,7 +303,7 @@ export default function App() {
           decoding="sync"
           className={`h-full w-full object-cover object-[71%_32%] transition-opacity duration-1000 ${
             act === 'lettre'
-              ? 'opacity-48 brightness-105'
+              ? 'opacity-10 mix-blend-multiply'
               : 'opacity-100 brightness-118 contrast-105'
           }`}
         />
@@ -311,11 +317,11 @@ export default function App() {
             }}
           />
         )}
-        {/* Measured scrim keeping the upper moon crystal clear while ensuring crisp text contrast */}
+        {/* Measured scrim: clear night sky in Act I/II, radiant soft gold veil in Act III */}
         <div
           className={`absolute inset-0 transition-opacity duration-1000 ${
             act === 'lettre'
-              ? 'bg-gradient-to-b from-[#070A12]/66 via-[#090D18]/78 to-[#070A12]/90'
+              ? 'bg-gradient-to-b from-[#F5E3B6]/82 via-[#EBD090]/74 to-[#E3C075]/86'
               : 'bg-gradient-to-b from-[#050811]/38 via-transparent to-[#060912]/58'
           }`}
         />

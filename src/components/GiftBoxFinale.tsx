@@ -65,19 +65,19 @@ export function GiftBoxSection({ onOpenGift }: GiftBoxSectionProps) {
     <section
       id="dernier-cadeau"
       aria-labelledby="gift-heading"
-      className="relative overflow-hidden border-t border-[#C9A45C]/25 bg-gradient-to-b from-[#0A0F1D] via-[#0B1020] to-[#070A12] px-6 py-24 text-center sm:px-10 sm:py-32"
+      className="golden-manuscript-band relative overflow-hidden border-t border-[#9A6E26]/32 px-6 py-24 text-center text-[#261406] sm:px-10 sm:py-32"
     >
       <div className="mx-auto flex max-w-2xl flex-col items-center">
-        <p className="font-sans text-[11px] tracking-[0.24em] text-[#E4C47C]/90 uppercase">
+        <p className="font-sans text-[11px] font-semibold tracking-[0.24em] text-[#7A2230] uppercase">
           Dernière surprise
         </p>
         <h2
           id="gift-heading"
-          className="mt-4 font-display text-[clamp(2rem,3.6vw,3rem)] font-medium text-[#FBF9F5]"
+          className="mt-4 font-script text-[clamp(2.8rem,5vw,4.2rem)] leading-[1.12] text-[#4B1A22]"
         >
           Ce n’est pas encore fini…
         </h2>
-        <p className="mt-3 max-w-md font-serif text-[16px] leading-relaxed text-[#FBF9F5]/78">
+        <p className="mt-3 max-w-md font-hand text-[22px] leading-relaxed text-[#351D0A]">
           Avant de refermer cette nuit sous la lune, il te reste un dernier cadeau à ouvrir.
         </p>
 
@@ -88,12 +88,12 @@ export function GiftBoxSection({ onOpenGift }: GiftBoxSectionProps) {
           onPointerMove={handlePointerMove}
           onPointerLeave={handlePointerLeave}
           aria-label="Ouvrir la boîte à cadeau en 3D"
-          className="group relative mt-14 flex cursor-pointer flex-col items-center focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#E4C47C]"
+          className="group relative mt-14 flex cursor-pointer flex-col items-center focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#6E1F2C]"
         >
           {/* Warm ambient halo beneath the 3D box */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-[46%] left-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#C9A45C]/20 blur-3xl transition-transform duration-500 group-hover:scale-125 group-hover:bg-[#E4C47C]/30"
+            className="pointer-events-none absolute top-[46%] left-1/2 h-56 w-56 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FFF4CC]/55 blur-3xl transition-transform duration-500 group-hover:scale-125 group-hover:bg-[#FFF8DC]/75"
           />
 
           {/* 3D Perspective Viewport */}
@@ -101,7 +101,7 @@ export function GiftBoxSection({ onOpenGift }: GiftBoxSectionProps) {
             {/* Grounded studio contact shadow */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-5 left-1/2 h-12 w-44 -translate-x-1/2 rounded-full bg-[#010308]/90 blur-xl transition-transform duration-500 group-hover:scale-105"
+              className="pointer-events-none absolute bottom-5 left-1/2 h-12 w-44 -translate-x-1/2 rounded-full bg-[#4A2D0B]/42 blur-xl transition-transform duration-500 group-hover:scale-105"
             />
 
             {/* Rotating 3D Cube Assembly (base 152x112x152) */}
@@ -320,7 +320,7 @@ export function GiftBoxSection({ onOpenGift }: GiftBoxSectionProps) {
             </div>
           </div>
 
-          <span className="mt-6 inline-flex rounded-sm border border-[#E4C47C]/75 bg-[#C9A45C]/15 px-8 py-3 font-sans text-xs font-medium tracking-[0.2em] text-[#FBF9F5] uppercase transition-all duration-200 group-hover:bg-[#C9A45C] group-hover:text-[#070A12] whitespace-nowrap shrink-0">
+          <span className="mt-6 inline-flex rounded-sm border border-[#6E1F2C] bg-[#6E1F2C] px-8 py-3 font-sans text-xs font-semibold tracking-[0.2em] text-[#FFF8E8] uppercase transition-all duration-200 group-hover:bg-[#521620] whitespace-nowrap shrink-0">
             Ouvrir mon cadeau
           </span>
         </button>
@@ -452,7 +452,7 @@ export function GiftFinaleModal({
 
         <div className="animate-finale-step-3 gold-rule my-7 h-px w-44" />
 
-        <p className="animate-finale-step-3 max-w-lg font-serif text-[17px] italic leading-[1.82] text-[#FBF9F5]/86 sm:text-[18px]">
+        <p className="animate-finale-step-3 max-w-lg font-hand text-[22px] leading-[1.8] text-[#FFF4DA] sm:text-[24px]">
           Mame Anna Diop, ma reine et mon éclat de lune. Que cette année soit aussi douce, noble et
           lumineuse que la place que tu occupes dans mon cœur.
         </p>
